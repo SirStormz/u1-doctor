@@ -110,5 +110,6 @@ const lazy = (el, load) => {
   const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px 0px" });
   io.observe(el);
 };
-lazy(document.getElementById("decoder"), () => import("./decoder.js").then((m) => m.initDecoder()));
+const decoder = () => import("./decoder.js").then((m) => m.initDecoder());
+if (new URLSearchParams(location.search).has("code")) decoder(); else lazy(document.getElementById("decoder"), decoder);
 lazy(document.getElementById("story"), () => import("./stage.js").then((m) => m.initStage({ reduce })));

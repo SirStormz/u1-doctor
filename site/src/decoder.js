@@ -38,7 +38,7 @@ export function initDecoder() {
     await load();
     if (digits.length === 16) {
       const hit = byCode.get(fmt(digits));
-      if (hit) show(hit); else out.replaceChildren(p("none", t("dec.none", "This code is not in the catalog. U1 Doctor does not guess: result INCONCLUSIVE.")));
+      if (hit) { show(hit); history.replaceState(null, "", `?code=${hit[0]}#decoder`); } else out.replaceChildren(p("none", t("dec.none", "This code is not in the catalog. U1 Doctor does not guess: result INCONCLUSIVE.")));
       return;
     }
     const prefix = fmt(digits);
@@ -51,6 +51,9 @@ export function initDecoder() {
 
   input.addEventListener("input", run);
   input.addEventListener("focus", () => { load(); }, { once: true });
+  // ?code=0003-0522-0001-0013 opens the page on that answer, so a code can be shared as a link
+  const shared = new URLSearchParams(location.search).get("code");
+  if (shared) { input.value = shared.slice(0, 24); run().then(() => document.getElementById("decoder").scrollIntoView()); }
   for (const c of SAMPLES) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = c;
